@@ -3,17 +3,19 @@
 .tb{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 14px 0 16px;border-bottom:1px solid var(--rule);background:var(--paper);position:relative;z-index:5}
 .wm{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.34em;font-weight:600;white-space:nowrap}
 .wm em{font-style:normal;font-family:var(--sans);letter-spacing:.2em;font-size:8.5px;color:var(--ink-3);font-weight:600;text-transform:uppercase}
-.mark{width:18px;height:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px}
-.mark i{width:4px;height:4px;border-radius:50%;background:var(--ink-4);transition:background .3s}
-.mark i.on{background:var(--ink)}
-.mark i.hot{background:var(--pen-1)}
+.mark{width:18px;height:18px;display:block;flex:none}
+.mark svg{width:18px;height:18px;display:block}
+.mark circle{fill:var(--ink-4);transition:fill .3s}
+.mark .b.on,.mark .p{fill:var(--ink)}
+.mark .p.hot{fill:var(--pen-1)}
 .crumb{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .crumb b{color:var(--ink);font-weight:500}
 .cmdk{margin-left:auto;display:flex;align-items:center;gap:10px;height:26px;padding:0 8px 0 10px;border:1px solid var(--rule);border-radius:var(--r);color:var(--ink-3);font-size:11px;min-width:300px;transition:border-color .2s;flex:none}
 .cmdk:hover{border-color:var(--rule-strong);color:var(--ink-2)}
 .cmdk kbd{margin-left:auto}
-.tb-r{display:flex;align-items:center;gap:8px;height:100%}
-.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:1px solid var(--rule);border-radius:var(--r);font-family:var(--mono);font-size:10.5px;color:var(--ink-2);white-space:nowrap;transition:border-color .2s;max-width:240px}
+.tb-r{display:flex;align-items:center;gap:8px;height:100%;min-width:0}
+.tb-r .iconbtn{flex:none}
+.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:1px solid var(--rule);border-radius:var(--r);font-family:var(--mono);font-size:10.5px;color:var(--ink-2);white-space:nowrap;transition:border-color .2s;max-width:240px;min-width:0}
 .pill span{overflow:hidden;text-overflow:ellipsis}
 .pill:hover{border-color:var(--rule-strong);color:var(--ink)}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);flex:none}

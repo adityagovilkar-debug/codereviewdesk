@@ -21,6 +21,7 @@ function choiceDlg(title, msg, choices) {
   });
 }
 async function copyText(text, msg) {
+  if (SELFTEST) { ST.copied.push(text); return toast(msg); }
   try { await navigator.clipboard.writeText(text); toast(msg); }
   catch {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
@@ -36,7 +37,9 @@ const stageKb = (st, round) => `<span class="kb" style="--pen:${pen(STAGES[st]?.
 const chip = s => s ? `<span class="chip st" style="--pen:${pen(STATUS[s].pen)}"><i></i>${STATUS[s].label}</span>` : `<span class="chip st none"><i></i>Not assessed</span>`;
 const seg = (a, id, v) => `<div class="seg3" role="group">${['F', 'N', 'NA'].map(k =>
   `<button type="button" class="${v === k ? 'on' : ''}" style="--pen:${pen(STATUS[k].pen)}" aria-pressed="${v === k}" data-a="${a}" data-id="${id}" data-v="${k}">${STATUS[k].short}</button>`).join('')}</div>`;
-const readyList = checks => `<div class="ready">${checks.map(c => `<div class="rd ${c.ok ? 'ok' : c.soft ? 'soft' : ''}"><i></i><span>${esc(c.t)}</span></div>`).join('')}</div>`;
+const readyList = checks => `<div class="ready">${checks.map(c => c.to && !c.ok
+  ? `<button type="button" class="rd go ${c.soft ? 'soft' : ''}" data-a="jump" data-to="${esc(c.to)}" title="Go there"><i></i><span>${esc(c.t)}</span></button>`
+  : `<div class="rd ${c.ok ? 'ok' : c.soft ? 'soft' : ''}"><i></i><span>${esc(c.t)}</span></div>`).join('')}</div>`;
 function fld(label, path, o = {}) {
   const v = getPath(doc, path) ?? '';
   const id = 'f_' + path.replace(/\W/g, '_');

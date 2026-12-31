@@ -136,6 +136,14 @@ function drawWelcome(ctx, w, h, t, dt, s, p, kind) {
   if (kind === 'folder') {
     const n = 7, cw = w / n;
     for (let i = 0; i < n; i++) { const x = i * cw + cw / 2, ph = (t / 900 + i * .45) % 3, a = ph < 1 ? ph : 0; dot(ctx, x, h / 2, 2.2, C['ink-3']); if (!reduced) ring(ctx, x, h / 2, 4 + a * 14, C['pen-2'], .5 * (1 - a)); if (i < n - 1) line(ctx, x + 6, h / 2, x + cw - 6, h / 2, C['rule-strong'], 1, [2, 3]); }
+  } else if (kind === 'file') {
+    const rows = 5, n = 9, g = 12, x0 = (w - (n - 1) * g) / 2, len = [0, 4, 6, 5, 0], step = reduced ? 99 : Math.floor(t / 260) % 34;
+    let k = 0;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+      if (r === 0 && i === n - 1) continue; /* the folded corner */
+      const edge = r === 0 || r === rows - 1 || i === 0 || i === n - 1, ink = !edge && i > 1 && i <= 1 + len[r], on = edge || (ink && k++ < step);
+      dot(ctx, x0 + i * g, 14 + r * 13, on ? (edge ? 1.6 : 2) : 1.05, on ? C[edge ? 'ink-3' : 'pen-3'] : C['ink-4'], 1);
+    }
   } else {
     const rows = 5, n = 16, gx = Math.min(12, (w - 20) / n), x0 = (w - (n - 1) * gx) / 2, step = reduced ? 99 : Math.floor(t / 220) % (rows * n + 20);
     for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
@@ -151,7 +159,7 @@ function mountCharts(root, quiet) {
     else if (k === 'pipe') scope(cv, drawPipe, { intro: !quiet });
     else if (k === 'prog') { const o = JSON.parse(cv.dataset.o); o.col = C[o.pen]; if (o.inner) o.inner.col = C[o.inner.pen]; scope(cv, (c, w, h, t, dt, s, p) => drawProg(c, w, h, t, dt, s, p, o), { intro: !quiet }); }
     else if (k === 'months') { const ms = insights(ui.period).months; scope(cv, (c, w, h, t, dt, s, p) => drawMonths(c, w, h, t, dt, s, p, ms), { intro: !quiet }); }
-    else if (k === 'wfolder' || k === 'wchecks') scope(cv, (c, w, h, t, dt, s, p) => drawWelcome(c, w, h, t, dt, s, p, k === 'wfolder' ? 'folder' : 'checks'), { anim: true });
+    else if (k === 'wfolder' || k === 'wchecks' || k === 'wfile') scope(cv, (c, w, h, t, dt, s, p) => drawWelcome(c, w, h, t, dt, s, p, k.slice(1)), { anim: true });
   }
 }
 

@@ -38,11 +38,11 @@ function paintChrome() {
   } else sd.textContent = '';
   $('#sbSync').hidden = st !== 'connected';
   $('#sbVer').textContent = 'v' + VER;
-  /* wordmark: one lit dot per review waiting on you (centre dot when none), red when your work came back */
-  const mk = $('#mark'); if (!mk.children.length) mk.innerHTML = '<i></i>'.repeat(9);
-  const hotN = me && sharedOn() ? queues(me).changes.length : 0, order = [4, 0, 2, 6, 8, 1, 3, 5, 7];
-  [...mk.children].forEach(i => i.className = '');
-  if (!wait) mk.children[4].className = 'on';
-  else order.slice(0, Math.min(9, wait)).forEach((k, j) => mk.children[k].className = j < hotN ? 'hot' : 'on');
+  /* The mark: an eye between brackets, ‹•›. One bracket dot lights up per review waiting on you; the pupil turns red when something came back. */
+  const mk = $('#mark'); if (!mk.children.length) mk.innerHTML = MARK_SVG;
+  const back = me && sharedOn() ? queues(me).back.length : 0, dots = [...mk.querySelectorAll('.b')], n = Math.min(dots.length, wait);
+  dots.forEach((c, i) => c.classList.toggle('on', i < n));
+  $('.p', mk).classList.toggle('hot', back > 0);
 }
-
+/* order: the two tips first, then outwards, so one waiting review lights the left bracket's point */
+const MARK_SVG = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle class="b" cx="2.6" cy="9" r="1.35"/><circle class="b" cx="15.4" cy="9" r="1.35"/><circle class="b" cx="5.4" cy="4.6" r="1.35"/><circle class="b" cx="12.6" cy="13.4" r="1.35"/><circle class="b" cx="5.4" cy="13.4" r="1.35"/><circle class="b" cx="12.6" cy="4.6" r="1.35"/><circle class="p" cx="9" cy="9" r="2.2"/></svg>';

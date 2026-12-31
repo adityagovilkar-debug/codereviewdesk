@@ -1,16 +1,10 @@
 {
  "name": "Code Review Checklist - RICEFW",
- "version": "2026.1",
+ "version": "2027.1",
  "systems": [
-  "H0x",
-  "H1x",
-  "H2x",
-  "H3x",
-  "H4x",
-  "H6x",
-  "HZx",
-  "GXx",
-  "BHx"
+  "DEV",
+  "QAS",
+  "PRD"
  ],
  "sections": [
   {
@@ -24,11 +18,14 @@
     },
     {
      "id": "GEN-02",
-     "text": "Production version of object is compared and adjusted (if required) before modifying any object."
+     "text": "Production version of object is compared and adjusted (if required) before modifying any object.",
+     "why": "Production can hold an emergency fix that never came back to development. Without the compare, your transport takes it out again.",
+     "core": true
     },
     {
      "id": "GEN-03",
-     "text": "Object's source system is checked. Object should be modified in source system only."
+     "text": "Object's source system is checked. Object should be modified in source system only.",
+     "why": "A change made outside the original system is overwritten by the next transport from the original."
     },
     {
      "id": "GEN-04",
@@ -36,7 +33,9 @@
     },
     {
      "id": "GEN-05",
-     "text": "MOLGA conditions are used for country specific development."
+     "text": "MOLGA conditions are used for country specific development.",
+     "why": "Code without a country check runs for every country in the system.",
+     "ex": "Good: IF molga = '40'. … ENDIF.  or a BAdI implementation with the country as filter.\nBad: IF sy-uname = … or a list of company codes typed into the code."
     },
     {
      "id": "GEN-06",
@@ -44,7 +43,9 @@
     },
     {
      "id": "GEN-07",
-     "text": "Program documentation is maintained for any object modification. All changes are maintained with a search term so that the change can be tracked with the ticket no."
+     "text": "Program documentation is maintained for any object modification. All changes are maintained with a search term so that the change can be tracked with the ticket no.",
+     "why": "Two years later, the search term with the ticket number is the quickest way from a line of code to the reason for it.",
+     "core": true
     },
     {
      "id": "GEN-08",
@@ -52,7 +53,9 @@
     },
     {
      "id": "GEN-09",
-     "text": "Obsolete statements are not used: RANGE, INCLUDE STRUCTURE, TABLES (except for module pool), BEGIN .. OCCURS."
+     "text": "Obsolete statements are not used in new code: RANGES, OCCURS and header lines, INCLUDE STRUCTURE in programs, TABLES (except for screens and logical databases such as PNP).",
+     "was": "Obsolete statements are not used: RANGE, INCLUDE STRUCTURE, TABLES (except for module pool), BEGIN .. OCCURS.",
+     "atc": true
     },
     {
      "id": "GEN-10",
@@ -60,11 +63,15 @@
     },
     {
      "id": "GEN-11",
-     "text": "Remove dead code, perform Extended Checks / Code Inspector and do Pretty Print."
+     "text": "Remove dead code, perform Extended Checks / Code Inspector and do Pretty Print.",
+     "why": "Leftovers make the real change harder to see. The transport and version history already keep the old code.",
+     "core": true,
+     "atc": true
     },
     {
      "id": "GEN-12",
-     "text": "Runtime analysis (SE30) and SQL Trace (ST05) have been done for complex reports to check the performance of the program and database time taken."
+     "text": "Runtime analysis (SAT, formerly SE30) and SQL trace (ST05) have been done for complex programs, with realistic data volumes, to check the run time and the database time.",
+     "was": "Runtime analysis (SE30) and SQL Trace (ST05) have been done for complex reports to check the performance of the program and database time taken."
     },
     {
      "id": "GEN-13",
@@ -80,11 +87,17 @@
     },
     {
      "id": "GEN-16",
-     "text": "Has the internal table used in “FOR ALL ENTRIES IN” been checked for emptiness?"
+     "text": "Has the internal table used in “FOR ALL ENTRIES IN” been checked for emptiness?",
+     "why": "With an empty driver table, FOR ALL ENTRIES drops the whole WHERE clause and reads every row.",
+     "ex": "IF lt_pernr IS NOT INITIAL.\n  SELECT … FOR ALL ENTRIES IN lt_pernr WHERE pernr = lt_pernr-pernr.\nENDIF.",
+     "core": true
     },
     {
      "id": "GEN-17",
-     "text": "Are all SELECTs coded outside LOOP - ENDLOOP?"
+     "text": "Are all SELECTs coded outside LOOP - ENDLOOP?",
+     "why": "One database call per employee is fast with 10 test employees and takes hours with 20,000.",
+     "core": true,
+     "atc": true
     },
     {
      "id": "GEN-18",
@@ -92,7 +105,10 @@
     },
     {
      "id": "GEN-19",
-     "text": "Avoid hard coding."
+     "text": "Avoid hard coding.",
+     "why": "Wage types, company codes and user names in the code need a developer and a transport for every change.",
+     "ex": "Good: a Z table, a TVARVC entry or a feature that the business can maintain.\nBad: IF lgart = '1010' OR lgart = '1020'.",
+     "core": true
     },
     {
      "id": "GEN-20",
@@ -127,7 +143,9 @@
    "items": [
     {
      "id": "DAT-01",
-     "text": "Use SAP standard function modules wherever applicable, e.g. “HR_READ_INFOTYPE”, “HR_INFOTYPE_OPERATION”."
+     "text": "Use SAP standard function modules wherever applicable, e.g. “HR_READ_INFOTYPE”, “HR_INFOTYPE_OPERATION”.",
+     "why": "The standard functions read from the buffer, check authorisation and cope with infotypes that are stored differently.",
+     "core": true
     },
     {
      "id": "DAT-02",
@@ -135,7 +153,9 @@
     },
     {
      "id": "DAT-03",
-     "text": "Authorization is checked when reading infotype data."
+     "text": "Authorization is checked when reading infotype data.",
+     "why": "A direct SELECT on a PA table ignores both infotype and structural authorisation.",
+     "core": true
     },
     {
      "id": "DAT-04",
@@ -143,15 +163,20 @@
     },
     {
      "id": "DAT-05",
-     "text": "SELECT SINGLE is used only when all primary key fields are in the WHERE clause, otherwise SELECT … UP TO 1 ROWS."
+     "text": "SELECT SINGLE is used only when all primary key fields are in the WHERE clause, otherwise SELECT … UP TO 1 ROWS with an ORDER BY, so the same row comes back every time.",
+     "was": "SELECT SINGLE is used only when all primary key fields are in the WHERE clause, otherwise SELECT … UP TO 1 ROWS.",
+     "why": "UP TO 1 ROWS without ORDER BY returns any matching row, and on SAP HANA it is not always the same one."
     },
     {
      "id": "DAT-06",
-     "text": "No nested SELECT. Use INNER JOIN and/or FOR ALL ENTRIES wherever applicable, check the driver table has data, retrieve all key fields and remove duplicates."
+     "text": "No nested SELECT. Use INNER JOIN and/or FOR ALL ENTRIES wherever applicable, check the driver table has data, retrieve all key fields and remove duplicates.",
+     "why": "A SELECT inside a SELECT calls the database once for every row.",
+     "core": true
     },
     {
      "id": "DAT-07",
-     "text": "Use SELECT … INTO TABLE instead of INTO CORRESPONDING FIELDS OF."
+     "text": "Only the fields that are needed are read, straight into a matching table (no SELECT * without a reason).",
+     "was": "Use SELECT … INTO TABLE instead of INTO CORRESPONDING FIELDS OF."
     },
     {
      "id": "DAT-08",
@@ -190,7 +215,9 @@
     },
     {
      "id": "REP-04",
-     "text": "If the report can run in background, error/abend messages are replaced by information/warning/success messages so the job is not shown as cancelled to BASIS. Ground rule: no hard error message in background processing."
+     "text": "If the report can run in background, error/abend messages are replaced by information/warning/success messages so the job is not shown as cancelled to BASIS. Ground rule: no hard error message in background processing.",
+     "why": "An error message in the background cancels the job, and everyone after the bad employee is not processed.",
+     "core": true
     }
    ]
   },
@@ -205,7 +232,8 @@
     },
     {
      "id": "ONL-02",
-     "text": "When handling a lock entry failure, an error message (type E) is raised to prevent the user from leaving the screen."
+     "text": "When handling a lock entry failure, an error message (type E) is raised to prevent the user from leaving the screen.",
+     "core": true
     },
     {
      "id": "ONL-03",
@@ -217,7 +245,8 @@
     },
     {
      "id": "ONL-05",
-     "text": "No error message in PBO."
+     "text": "No error message in PBO.",
+     "core": true
     },
     {
      "id": "ONL-06",
@@ -240,11 +269,13 @@
     },
     {
      "id": "BAT-03",
-     "text": "COMMIT WORK is used for database updates, and ROLLBACK wherever applicable."
+     "text": "COMMIT WORK is used for database updates, and ROLLBACK wherever applicable.",
+     "core": true
     },
     {
      "id": "BAT-04",
-     "text": "Tables are locked during database updates and unlocked once the update is done."
+     "text": "Tables are locked during database updates and unlocked once the update is done.",
+     "core": true
     },
     {
      "id": "BAT-05",
@@ -256,11 +287,14 @@
     },
     {
      "id": "BAT-07",
-     "text": "SY-SUBRC is not checked after CALL TRANSACTION — the BDC message return table is checked instead."
+     "text": "SY-SUBRC is not checked after CALL TRANSACTION — the BDC message return table is checked instead.",
+     "why": "SY-SUBRC only says whether the call itself worked. Whether the record was saved is in the message table."
     },
     {
      "id": "BAT-08",
-     "text": "When using BAPIs to create/change database entries, the RETURN table is checked instead of SY-SUBRC, and BAPI_TRANSACTION_COMMIT is used to commit."
+     "text": "When using BAPIs to create/change database entries, the RETURN table is checked instead of SY-SUBRC, and BAPI_TRANSACTION_COMMIT is used to commit.",
+     "why": "A BAPI reports problems in RETURN, and saves nothing until the commit.",
+     "core": true
     },
     {
      "id": "BAT-09",
@@ -299,7 +333,9 @@
     },
     {
      "id": "FRM-06",
-     "text": "Language is not SY-LANGU in most cases — rather NAST-LANGU / the recipient’s language."
+     "text": "Language is not SY-LANGU in most cases — rather NAST-LANGU / the recipient’s language.",
+     "why": "The payslip has to be in the employee's language, not in the language of the person who prints it.",
+     "core": true
     },
     {
      "id": "FRM-07",
@@ -315,7 +351,541 @@
     },
     {
      "id": "FRM-10",
-     "text": "Form has been tested with the appropriate printer and device type."
+     "text": "Form has been tested with the appropriate printer and device type.",
+     "core": true
+    }
+   ]
+  },
+  {
+   "id": "CNTRY",
+   "title": "Country-specific changes",
+   "since": "2027.1",
+   "next": 6,
+   "items": [
+    {
+     "id": "CNTRY-01",
+     "text": "The country is worked out for each employee and date, not once for the whole run.",
+     "since": "2027.1",
+     "why": "One run can cover several countries, and people move between them. A country that is read once before the loop is wrong for everyone after the first change.",
+     "ex": "Good: MOLGA from T500P, with the personnel area of the infotype 0001 record that is valid on the key date.\nBad: the country of the first employee, used for all.",
+     "core": true
+    },
+    {
+     "id": "CNTRY-02",
+     "text": "Employees from at least one other country were tested, and their result is the same as before.",
+     "since": "2027.1",
+     "why": "The usual accident is not that the new country fails. It is that all the other countries change too.",
+     "core": true
+    },
+    {
+     "id": "CNTRY-03",
+     "text": "The country logic sits in one place (a BAdI with a country filter, its own class or its own include), not spread over shared code.",
+     "since": "2027.1",
+     "why": "The next country is then one more implementation, not another IF in ten programs."
+    },
+    {
+     "id": "CNTRY-04",
+     "text": "Country-dependent tables are read with the country grouping in the key.",
+     "since": "2027.1",
+     "why": "Tables such as T512W (wage types) and T511K (constants) have their own rows for each country grouping. Without MOLGA you read another country's row."
+    },
+    {
+     "id": "CNTRY-05",
+     "text": "The source of the rule is noted (law, circular, SAP Note or ticket), with the date it applies from.",
+     "since": "2027.1",
+     "why": "Legal rules change on a date. A retroactive run must still find the old rule."
+    }
+   ]
+  },
+  {
+   "id": "INFTY",
+   "title": "Infotypes (personnel administration)",
+   "since": "2027.1",
+   "next": 9,
+   "items": [
+    {
+     "id": "INFTY-01",
+     "text": "Nothing writes directly to PA, HRP or PCL tables. Changes go through HR_INFOTYPE_OPERATION, a BAPI or the infotype framework.",
+     "since": "2027.1",
+     "why": "A direct UPDATE skips the infotype's own checks, the change log and the date that tells payroll to recalculate.",
+     "core": true
+    },
+    {
+     "id": "INFTY-02",
+     "text": "The employee is locked before the change, the result of the lock is checked, and the lock is removed again, also after an error.",
+     "since": "2027.1",
+     "why": "Without the lock, two people can change the same employee at once. Without the unlock, the employee stays blocked until the session ends.",
+     "ex": "CALL FUNCTION 'HR_EMPLOYEE_ENQUEUE' …   \" check RETURN before going on\nCALL FUNCTION 'HR_INFOTYPE_OPERATION' …\nCALL FUNCTION 'HR_EMPLOYEE_DEQUEUE' …",
+     "core": true
+    },
+    {
+     "id": "INFTY-03",
+     "text": "RETURN is checked after every infotype change, and a failed employee is reported with number, infotype, date and message.",
+     "since": "2027.1",
+     "why": "HR_INFOTYPE_OPERATION does not stop the program when a change fails. If nobody looks at RETURN, the job ends green with changes missing.",
+     "core": true
+    },
+    {
+     "id": "INFTY-04",
+     "text": "Reads use a date on purpose, and they handle no record, several records in the period and a future-dated record.",
+     "since": "2027.1",
+     "why": "Reading only the record that is valid today is wrong for leavers, for rehires and for anything that runs for a past period."
+    },
+    {
+     "id": "INFTY-05",
+     "text": "Locked records (field SPRPS) are handled on purpose.",
+     "since": "2027.1",
+     "why": "A locked record is not released yet. Treating it as active shows or pays something nobody approved."
+    },
+    {
+     "id": "INFTY-06",
+     "text": "Follow-on changes that PA30 makes through dynamic actions (T588Z) also happen when the program makes the change.",
+     "since": "2027.1",
+     "why": "Dynamic actions belong to the dialog. A background update does not lead anyone to the next infotype."
+    },
+    {
+     "id": "INFTY-07",
+     "text": "A mass change has a test run, logs old and new values, and can be started again without changing anyone twice.",
+     "since": "2027.1",
+     "why": "Mass changes stop halfway. You need to know who was done and be able to go on from there."
+    },
+    {
+     "id": "INFTY-08",
+     "text": "Several personnel numbers for one person (rehire, concurrent or international employment) are handled.",
+     "since": "2027.1",
+     "why": "Counting per personnel number counts one person twice."
+    }
+   ],
+   "mods": [
+    "PA"
+   ]
+  },
+  {
+   "id": "PAYR",
+   "title": "Payroll: schemas, rules and wage types",
+   "since": "2027.1",
+   "next": 10,
+   "items": [
+    {
+     "id": "PAYR-01",
+     "text": "SAP's own schemas, rules, features and wage types are unchanged. The change is in a customer copy that names the original.",
+     "since": "2027.1",
+     "why": "If an SAP object is changed under its own name, either the next support package overwrites your change or SAP's later corrections stop reaching it.",
+     "core": true
+    },
+    {
+     "id": "PAYR-02",
+     "text": "Results were compared before and after for the same employees and period, wage type by wage type, and every difference is explained.",
+     "since": "2027.1",
+     "why": "Payroll can finish without one error and still pay the wrong amount. The comparison is the proof.",
+     "ex": "Same test employees and period in the test client: run, keep the results, import, run again.\nThe wage type reporter (PC00_M99_CWTR) with a saved variant shows gross, net (/550), the amount paid (/560) and the wage types you touched.",
+     "core": true
+    },
+    {
+     "id": "PAYR-03",
+     "text": "More than a normal month was tested: retroactive change, change in mid-period, new hire, leaver, unpaid absence and off-cycle run.",
+     "since": "2027.1",
+     "why": "A normal month hides most mistakes. Splits and retroactive runs go through other parts of the schema.",
+     "core": true
+    },
+    {
+     "id": "PAYR-04",
+     "text": "Code inside payroll uses payroll's own tables and period dates (WPBP, APER), not SY-DATUM and a fresh read.",
+     "since": "2027.1",
+     "why": "In a retroactive run, today's date is in the wrong period.",
+     "core": true
+    },
+    {
+     "id": "PAYR-05",
+     "text": "Nothing in a payroll or time function commits, rolls back or stops the run with a message.",
+     "since": "2027.1",
+     "why": "The driver decides when an employee is finished. A COMMIT in between saves half a result, and an error message stops everyone who comes after."
+    },
+    {
+     "id": "PAYR-06",
+     "text": "Payroll results are read with the standard functions, only active results (SRTZA = A), and for-period and in-period are not mixed up.",
+     "since": "2027.1",
+     "why": "Every retroactive run adds another result for the same month. Reading all of them counts the month more than once.",
+     "ex": "CALL FUNCTION 'CU_READ_RGDIR' …              \" the list of results\n\" keep SRTZA = 'A', choose by FPPER (for) or INPER (in)\nCALL FUNCTION 'PYXX_READ_PAYROLL_RESULT' …"
+    },
+    {
+     "id": "PAYR-07",
+     "text": "For a new or changed wage type, processing classes, cumulations, evaluation classes, retroactive handling and posting were checked.",
+     "since": "2027.1",
+     "why": "A wage type copied from the wrong model can end up in gross pay, in the averages or on the wrong account."
+    },
+    {
+     "id": "PAYR-08",
+     "text": "In schemas and rules the old line stays as a comment, with the ticket number next to the new line.",
+     "since": "2027.1",
+     "why": "Whoever follows the payroll log later can see what changed, when and why."
+    },
+    {
+     "id": "PAYR-09",
+     "text": "A changed feature returns a value on every path, including ‘otherwise’.",
+     "since": "2027.1",
+     "why": "A path that returns nothing is often noticed only at the next hire or the next payroll run."
+    }
+   ],
+   "mods": [
+    "PY"
+   ]
+  },
+  {
+   "id": "TIMEM",
+   "title": "Time management",
+   "since": "2027.1",
+   "next": 6,
+   "items": [
+    {
+     "id": "TIMEM-01",
+     "text": "Time evaluation was run again for a test group, and balances, quotas and time wage types changed only where they should.",
+     "since": "2027.1",
+     "why": "One changed rule can move the balances of everyone who is recalculated.",
+     "ex": "Compare the tables ZES (daily balances), SALDO (period balances) and ZL (time wage types) before and after.",
+     "core": true
+    },
+    {
+     "id": "TIMEM-02",
+     "text": "The change does not force a recalculation far into the past, or that was agreed.",
+     "since": "2027.1",
+     "why": "Old periods calculated again with new rules can change time that was already paid."
+    },
+    {
+     "id": "TIMEM-03",
+     "text": "Quotas were tested over the year change, with part-time, a mid-year hire and rounding.",
+     "since": "2027.1",
+     "why": "Quota mistakes rarely show on the day you test. They show in January."
+    },
+    {
+     "id": "TIMEM-04",
+     "text": "Shifts past midnight, public holidays, breaks and a changed work schedule were tested.",
+     "since": "2027.1",
+     "why": "These are the days with two dates, two day types or two schedules."
+    },
+    {
+     "id": "TIMEM-05",
+     "text": "Absences, attendances and time events are created with the standard functions or BAPIs, so collisions and locks are checked.",
+     "since": "2027.1",
+     "why": "A direct insert skips the collision check, and the same day then has both leave and work on it."
+    }
+   ],
+   "mods": [
+    "PT"
+   ]
+  },
+  {
+   "id": "ORGM",
+   "title": "Organisational management",
+   "since": "2027.1",
+   "next": 5,
+   "items": [
+    {
+     "id": "ORGM-01",
+     "text": "Plan version, object status (ISTAT) and key date are set on purpose when HRP data is read.",
+     "since": "2027.1",
+     "why": "Without them, planned or rejected objects and old structures turn up in the result.",
+     "core": true
+    },
+    {
+     "id": "ORGM-02",
+     "text": "Vacant positions, several holders, a missing manager and a manager of two units are handled.",
+     "since": "2027.1",
+     "why": "Reporting lines are never complete. An approver found with READ TABLE … INDEX 1 is a guess.",
+     "core": true
+    },
+    {
+     "id": "ORGM-03",
+     "text": "Structures are read with an evaluation path and the standard functions, not with a loop over HRP1001.",
+     "since": "2027.1",
+     "why": "The standard functions follow direction, dates and authorisation of every relationship. A loop of your own usually forgets one of them."
+    },
+    {
+     "id": "ORGM-04",
+     "text": "Objects and relationships are created with the standard functions, so the reverse relationship is created too.",
+     "since": "2027.1",
+     "why": "HRP1001 stores every relationship from both sides."
+    }
+   ],
+   "mods": [
+    "OM",
+    "PD"
+   ]
+  },
+  {
+   "id": "AUTHP",
+   "title": "Authorisations and personal data",
+   "since": "2027.1",
+   "next": 9,
+   "items": [
+    {
+     "id": "AUTHP-01",
+     "text": "Every way to the data checks authorisation: screen, report, RFC, OData service, file and background job.",
+     "since": "2027.1",
+     "why": "Hiding a button protects nothing if the service behind it answers everyone.",
+     "core": true
+    },
+    {
+     "id": "AUTHP-02",
+     "text": "No personal data is left behind in job logs, spool lists, test files, emails, screenshots or comments.",
+     "since": "2027.1",
+     "why": "Salary, bank and health data in a job log can be read by everyone who may look at jobs.",
+     "core": true
+    },
+    {
+     "id": "AUTHP-03",
+     "text": "SY-SUBRC is checked straight after AUTHORITY-CHECK, and without authorisation no data comes back.",
+     "since": "2027.1",
+     "why": "AUTHORITY-CHECK does not stop anything by itself.",
+     "atc": true
+    },
+    {
+     "id": "AUTHP-04",
+     "text": "Self-service and OData calls check that the personnel number belongs to the logged-on user or their team.",
+     "since": "2027.1",
+     "why": "The number in a request from the browser can be changed by hand."
+    },
+    {
+     "id": "AUTHP-05",
+     "text": "Reads that skip HR authorisation (a direct SELECT on PA tables, HR_READ_INFOTYPE_AUTHC_DISABLE) have a written reason.",
+     "since": "2027.1",
+     "why": "Infotype and structural authorisations are only checked by the standard read functions. A direct SELECT sees everyone."
+    },
+    {
+     "id": "AUTHP-06",
+     "text": "Input that ends up in dynamic SQL, table names or file paths is checked first.",
+     "since": "2027.1",
+     "why": "Otherwise a selection field can be used to read another table or another folder.",
+     "ex": "Class CL_ABAP_DYN_PRG checks table names, column names and values.\nFunction FILE_VALIDATE_NAME checks a path against a logical file name."
+    },
+    {
+     "id": "AUTHP-07",
+     "text": "CDS views on HR data have an access control, and AMDP code is only reached after an authorisation check.",
+     "since": "2027.1",
+     "why": "A CDS view without access control returns every employee, and inside AMDP there is no AUTHORITY-CHECK."
+    },
+    {
+     "id": "AUTHP-08",
+     "text": "Files, emails and interfaces carry only the fields that are needed, to a checked receiver, protected on the way.",
+     "since": "2027.1",
+     "why": "What is not sent cannot leak."
+    }
+   ]
+  },
+  {
+   "id": "S4HC",
+   "title": "S/4HANA and clean core",
+   "since": "2027.1",
+   "next": 10,
+   "items": [
+    {
+     "id": "S4HC-01",
+     "text": "The code does not rely on an unsorted read: there is an ORDER BY or a SORT before BINARY SEARCH, READ … INDEX 1, DELETE ADJACENT DUPLICATES and control breaks.",
+     "since": "2027.1",
+     "why": "The old database often returned rows in key order by accident. SAP HANA does not.",
+     "core": true,
+     "atc": true
+    },
+    {
+     "id": "S4HC-02",
+     "text": "No table, report or function is used that goes away with SAP HCM for S/4HANA (see the S/4HANA list in the Handbook).",
+     "since": "2027.1",
+     "why": "Some old HR parts are gone after the move, for example infotypes 0005 and 0083, the old Recruiting, and Training and Event Management.",
+     "core": true
+    },
+    {
+     "id": "S4HC-03",
+     "text": "ATC was run with the S/4HANA variant for the target release (for example S4HANA_READINESS_2025) or the team's own, and priority 1 and 2 findings are solved.",
+     "since": "2027.1",
+     "why": "SAP's guide for custom code starts with priority 1 and 2. Most findings name the SAP Note that explains the new way.",
+     "atc": true
+    },
+    {
+     "id": "S4HC-04",
+     "text": "There is no code for one particular database: native SQL, hints, or reads that count on pool and cluster tables.",
+     "since": "2027.1",
+     "why": "Hints and native SQL written for the old database do nothing, or break, on SAP HANA.",
+     "atc": true
+    },
+    {
+     "id": "S4HC-05",
+     "text": "Released APIs and released CDS views are used where SAP offers them, instead of SAP's internal tables and functions.",
+     "since": "2027.1",
+     "why": "Internal objects can change with every upgrade. Released ones are kept stable."
+    },
+    {
+     "id": "S4HC-06",
+     "text": "SAP code is not modified. If there was no other way, the reason and an owner are written down.",
+     "since": "2027.1",
+     "why": "Every modification is work again in every upgrade."
+    },
+    {
+     "id": "S4HC-07",
+     "text": "Field lengths come from the dictionary and are not typed in, for example for material numbers and amounts.",
+     "since": "2027.1",
+     "why": "Both are longer in S/4HANA. A value moved into a shorter field is cut off without an error.",
+     "atc": true
+    },
+    {
+     "id": "S4HC-08",
+     "text": "Dynamic code (table names in variables, generated programs, PERFORM … IN PROGRAM) was tested by hand.",
+     "since": "2027.1",
+     "why": "ATC cannot look into dynamic code, so it reports nothing there."
+    },
+    {
+     "id": "S4HC-09",
+     "text": "Employee, vendor and customer data goes through the business partner where the S/4HANA system works that way.",
+     "since": "2027.1",
+     "why": "In S/4HANA every employee needs a business partner, and vendors and customers are business partners too."
+    }
+   ]
+  },
+  {
+   "id": "MODRN",
+   "title": "Modern ABAP: classes, CDS, OData and RAP",
+   "since": "2027.1",
+   "next": 9,
+   "items": [
+    {
+     "id": "MODRN-01",
+     "text": "The syntax works on the oldest release this transport goes to.",
+     "since": "2027.1",
+     "why": "Old and new systems live side by side. Inline declarations and VALUE do not compile on a system older than 7.40.",
+     "core": true
+    },
+    {
+     "id": "MODRN-02",
+     "text": "Names say what things are, and each method does one thing.",
+     "since": "2027.1",
+     "why": "Code is read far more often than it is written.",
+     "core": true
+    },
+    {
+     "id": "MODRN-03",
+     "text": "Someone looked for an existing function, class or team object first (see the Handbook).",
+     "since": "2027.1",
+     "why": "Most teams have the same date, name and infotype helpers several times over.",
+     "core": true
+    },
+    {
+     "id": "MODRN-04",
+     "text": "In old code only the part that changes is modernised, and old and new style are not mixed inside one routine.",
+     "since": "2027.1",
+     "why": "Small, safe improvements add up. A rewrite on the side hides the real change from the reviewer."
+    },
+    {
+     "id": "MODRN-05",
+     "text": "Reading data, deciding and showing the result are in separate methods, so the rules can be tested with ABAP Unit.",
+     "since": "2027.1",
+     "why": "Rules mixed with SELECT and WRITE can only be tested by hand."
+    },
+    {
+     "id": "MODRN-06",
+     "text": "CDS views: the key is right, nothing is calculated on the fields used for filtering, and only the needed fields are exposed.",
+     "since": "2027.1",
+     "why": "A filter on a calculated field makes the database read everything first."
+    },
+    {
+     "id": "MODRN-07",
+     "text": "OData: filtering and paging happen in the database, and errors come back as a message people understand.",
+     "since": "2027.1",
+     "why": "Otherwise the service reads every employee to show the first twenty."
+    },
+    {
+     "id": "MODRN-08",
+     "text": "RAP: checks, defaults, locks and authorisations are in the business object, not only in the app.",
+     "since": "2027.1",
+     "why": "The next app or interface that uses the object has to follow the same rules."
+    }
+   ]
+  },
+  {
+   "id": "TESTS",
+   "title": "Testing",
+   "since": "2027.1",
+   "next": 7,
+   "items": [
+    {
+     "id": "TESTS-01",
+     "text": "The test cases are written down with the expected and the actual result, including one that must be refused or change nothing.",
+     "since": "2027.1",
+     "why": "‘Tested OK’ cannot be checked by anyone. A case with its numbers can.",
+     "core": true
+    },
+    {
+     "id": "TESTS-02",
+     "text": "Edge cases were tried: no data, a future-dated record, a leaver, a rehire, two changes in one month, another language.",
+     "since": "2027.1",
+     "why": "HR data is mostly edge cases.",
+     "core": true
+    },
+    {
+     "id": "TESTS-03",
+     "text": "It was tested with the authorisations of a normal user, not only with a developer's.",
+     "since": "2027.1",
+     "why": "With a developer's authorisations every check passes."
+    },
+    {
+     "id": "TESTS-04",
+     "text": "New logic in classes has ABAP Unit tests, and they pass.",
+     "since": "2027.1",
+     "why": "Start with methods that only calculate. They need no test data in the database."
+    },
+    {
+     "id": "TESTS-05",
+     "text": "Run time was measured with the number of employees it will really run for.",
+     "since": "2027.1"
+    },
+    {
+     "id": "TESTS-06",
+     "text": "What should stay the same was compared too, not only what should change.",
+     "since": "2027.1"
+    }
+   ]
+  },
+  {
+   "id": "TRSPT",
+   "title": "Transport and go-live",
+   "since": "2027.1",
+   "next": 7,
+   "items": [
+    {
+     "id": "TRSPT-01",
+     "text": "The transports contain everything that is needed (texts, customizing, forms, authorisations) and nothing from another ticket.",
+     "since": "2027.1",
+     "why": "Half a change in production is worse than none, and an extra object takes someone else's unfinished work along.",
+     "core": true
+    },
+    {
+     "id": "TRSPT-02",
+     "text": "The order of the transports, other tickets they depend on and manual steps are written down.",
+     "since": "2027.1",
+     "why": "The person who does the import was not there when you built it.",
+     "core": true
+    },
+    {
+     "id": "TRSPT-03",
+     "text": "It is written down how to go back if something is wrong after the import.",
+     "since": "2027.1",
+     "why": "On the night of the import is the wrong time to work it out.",
+     "core": true
+    },
+    {
+     "id": "TRSPT-04",
+     "text": "No other open transport holds the same object. If one does, the order is agreed.",
+     "since": "2027.1",
+     "why": "The transport that goes in last wins, and it can take the other change out again."
+    },
+    {
+     "id": "TRSPT-05",
+     "text": "The import is not planned while payroll is being run or corrected, unless payroll agreed.",
+     "since": "2027.1",
+     "why": "A change between the simulation and the final run alters results that were already checked."
+    },
+    {
+     "id": "TRSPT-06",
+     "text": "Things that do not travel with the transport are listed: jobs, number ranges, settings made by hand.",
+     "since": "2027.1"
     }
    ]
   }
@@ -327,7 +897,11 @@
    "secs": [
     "GEN",
     "DAT",
-    "REP"
+    "REP",
+    "AUTHP",
+    "S4HC",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -335,7 +909,12 @@
    "label": "Class / OData (DPC_EXT, MPC_EXT)",
    "secs": [
     "GEN",
-    "DAT"
+    "DAT",
+    "AUTHP",
+    "S4HC",
+    "MODRN",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -343,7 +922,11 @@
    "label": "Function module / BAPI",
    "secs": [
     "GEN",
-    "DAT"
+    "DAT",
+    "AUTHP",
+    "S4HC",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -351,7 +934,10 @@
    "label": "Enhancement / BAdI / user exit",
    "secs": [
     "GEN",
-    "DAT"
+    "DAT",
+    "S4HC",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -360,7 +946,11 @@
    "secs": [
     "GEN",
     "DAT",
-    "ONL"
+    "ONL",
+    "AUTHP",
+    "S4HC",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -369,7 +959,11 @@
    "secs": [
     "GEN",
     "DAT",
-    "BAT"
+    "BAT",
+    "AUTHP",
+    "S4HC",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
@@ -377,22 +971,352 @@
    "label": "SAPscript / Smart Form / Adobe form",
    "secs": [
     "GEN",
-    "FRM"
+    "FRM",
+    "TESTS",
+    "TRSPT"
    ]
   },
   {
    "id": "DDIC",
    "label": "Table / view / data dictionary",
    "secs": [
-    "GEN"
+    "GEN",
+    "S4HC",
+    "TRSPT"
    ]
+  },
+  {
+   "id": "INFTY",
+   "label": "Infotype (new or enhanced)",
+   "secs": [
+    "GEN",
+    "INFTY",
+    "AUTHP",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "LOAD",
+   "label": "Mass change / HR data load",
+   "secs": [
+    "GEN",
+    "BAT",
+    "INFTY",
+    "AUTHP",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "PSCHEMA",
+   "label": "Payroll schema / rule (PCR)",
+   "secs": [
+    "PAYR",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "TSCHEMA",
+   "label": "Time schema / rule (PCR)",
+   "secs": [
+    "TIMEM",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "PAYFN",
+   "label": "Payroll or time function / operation",
+   "secs": [
+    "GEN",
+    "PAYR",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "WAGE",
+   "label": "Wage type / feature / HR customizing",
+   "secs": [
+    "PAYR",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "CDSV",
+   "label": "CDS view / AMDP",
+   "secs": [
+    "AUTHP",
+    "S4HC",
+    "MODRN",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "RAPSV",
+   "label": "RAP service / Fiori app",
+   "secs": [
+    "AUTHP",
+    "S4HC",
+    "MODRN",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
+  },
+  {
+   "id": "WFLOW",
+   "label": "Workflow / HCM Processes and Forms",
+   "secs": [
+    "GEN",
+    "ORGM",
+    "AUTHP",
+    "TESTS",
+    "TRSPT"
+   ],
+   "since": "2027.1"
   },
   {
    "id": "OTHER",
    "label": "Other",
    "secs": [
-    "GEN"
+    "GEN",
+    "TESTS",
+    "TRSPT"
    ]
   }
- ]
+ ],
+ "questions": [
+  {
+   "id": "Q-COUNTRY",
+   "text": "Is this change country-specific?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "detail": "Which countries (MOLGA), and what keeps the others out?",
+   "why": "A change meant for one country that runs for all of them is one of the easiest ways to break somebody else's payroll.",
+   "checks": [
+    "GEN-05",
+    "CNTRY-01",
+    "CNTRY-02"
+   ],
+   "hints": [
+    "MOLGA",
+    "country",
+    "countries",
+    "statutory",
+    "legal change",
+    "India",
+    "Germany",
+    "France",
+    "Italy",
+    "Spain",
+    "UK",
+    "USA",
+    "Canada",
+    "Mexico",
+    "Brazil",
+    "China",
+    "Japan",
+    "Singapore",
+    "Malaysia",
+    "Australia",
+    "Poland",
+    "Netherlands",
+    "Switzerland",
+    "UAE"
+   ]
+  },
+  {
+   "id": "Q-RESULTS",
+   "text": "Does it change payroll or time results?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "off": true,
+   "detail": "How were results compared before and after, and who agreed to the differences?",
+   "why": "A wrong result shows up on somebody's payslip.",
+   "checks": [
+    "PAYR-02",
+    "PAYR-03"
+   ],
+   "hints": [
+    "payroll",
+    "wage type",
+    "schema",
+    "PCR",
+    "quota",
+    "time evaluation",
+    "retro"
+   ]
+  },
+  {
+   "id": "Q-PERSONAL",
+   "text": "Does it show, send or store personal data in a new way?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "off": true,
+   "detail": "Which data, who can see it, and what protects it?",
+   "why": "HR data needs a reason and a check wherever it goes.",
+   "checks": [
+    "AUTHP-01",
+    "AUTHP-02"
+   ],
+   "hints": [
+    "salary",
+    "bank",
+    "address",
+    "birth",
+    "email",
+    "download",
+    "file",
+    "interface"
+   ]
+  },
+  {
+   "id": "Q-DEPENDS",
+   "text": "Does anything have to move, or be done by hand, together with this?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "off": true,
+   "detail": "List the other transports in order, the customizing and the manual steps.",
+   "why": "Half a change in production is worse than none.",
+   "checks": [
+    "TRSPT-02"
+   ],
+   "hints": [
+    "manual",
+    "customizing",
+    "depends",
+    "after import",
+    "before import",
+    "together with"
+   ]
+  },
+  {
+   "id": "Q-ATC",
+   "text": "Was ATC or Code Inspector run on these objects?",
+   "type": "choice",
+   "opts": [
+    "Clean",
+    "Findings left",
+    "Not run"
+   ],
+   "on": [
+    "Findings left",
+    "Not run"
+   ],
+   "off": true,
+   "detail": "Which findings stay, and why? Or why was it not run?",
+   "why": "What a tool can find, a person should not have to look for. With the answer ‘Clean’, the checks marked ATC are filled in for you.",
+   "atcOn": [
+    "Clean"
+   ],
+   "types": [
+    "REPORT",
+    "CLASS",
+    "FM",
+    "ENH",
+    "DIALOG",
+    "BATCH",
+    "FORM",
+    "INFTY",
+    "LOAD",
+    "PAYFN",
+    "CDSV",
+    "RAPSV",
+    "WFLOW"
+   ]
+  },
+  {
+   "id": "Q-TESTED",
+   "text": "How was it tested?",
+   "type": "text",
+   "off": true,
+   "detail": "System and client, the cases, and where the evidence is.",
+   "why": "The reviewer should be able to repeat it."
+  },
+  {
+   "id": "Q-USERS",
+   "text": "Does anything else use what you changed?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "off": true,
+   "detail": "Which programs, jobs, interfaces or teams? Were they tested or told?",
+   "why": "The where-used list shows programs. It does not show jobs, variants or other systems."
+  },
+  {
+   "id": "Q-BACKOUT",
+   "text": "What do we do if it goes wrong after the import?",
+   "type": "text",
+   "off": true,
+   "detail": "For example: import the previous version, then start the job again.",
+   "why": "It is easier to think about this now than on the night of the import.",
+   "checks": [
+    "TRSPT-03"
+   ]
+  },
+  {
+   "id": "Q-S4",
+   "text": "Will this still work after the move to S/4HANA?",
+   "type": "choice",
+   "opts": [
+    "Yes",
+    "Needs rework",
+    "Not checked"
+   ],
+   "on": [
+    "Needs rework",
+    "Not checked"
+   ],
+   "off": true,
+   "detail": "What has to change, or what is still open?",
+   "why": "Every new object is one more to convert, unless it is built for S/4HANA now."
+  },
+  {
+   "id": "Q-MASS",
+   "text": "Can it change or send data for many employees at once?",
+   "type": "yn",
+   "on": [
+    "Yes"
+   ],
+   "off": true,
+   "detail": "What stops a wrong run: a test mode, limits, a log, a restart?",
+   "why": "One wrong record is a correction. Ten thousand are a project.",
+   "checks": [
+    "INFTY-07"
+   ],
+   "hints": [
+    "mass",
+    "batch input",
+    "upload",
+    "all employees",
+    "BDC"
+   ]
+  }
+ ],
+ "rules": {
+  "days": 2,
+  "own": true,
+  "how": "One change per review, small enough to read in an hour. Split bigger ones.\nThe developer reviews their own change first, runs ATC, and says where to look hardest.\nThe reviewer starts within two working days. If that is not possible, pass it on.\nRead the description and the answers first, then the main object, then the rest.\nSay how serious a finding is. Only a must-fix finding holds the change back.\nAsk before you assume. Talk about the code, not the person, and say what was done well.\nOld code: review what changed and what it touches. No rewrites on the side, but security problems are always fixed.\nStill not agreed after two rounds? Talk to each other, then write down what you decided."
+ }
 }

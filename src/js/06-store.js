@@ -29,6 +29,7 @@ function rememberRev() {
 }
 
 async function download(name, content, mime) {
+  if (SELFTEST) { ST.saved.push({ name, content }); return true; }
   const blob = new Blob([content], { type: mime });
   if (window.showSaveFilePicker) {
     try {
@@ -67,20 +68,31 @@ async function loadFile(file) {
   }
   if (data.app === 'code-review-desk-checklist') return importTpl(data.tpl, file.name);
   if (!data.savedAt) data.savedAt = data.updatedAt; /* a file that was just opened has nothing unsaved yet */
+  /* A file that comes back with answers, while this browser holds newer review work on the same round: put them together. */
+  const mine = store.get('draft.' + data.id);
+  if (mine && mine.stage === 'submitted' && data.stage === 'submitted' && mine.round === data.round && (mine.updatedAt || '') !== (data.updatedAt || '') && !sameId(data.header?.devId, myId())) {
+    const m = migrate(mine), n = takeAnswers(m, migrate(data));
+    if (n) { m.updatedAt = nowIso(); openDocData(m); toast(`${pl(n, 'answer')} from ${devNick(m)} added to your review.`); return; }
+  }
   openDocData(data);
+}
+/* Where a review opens: with whoever has to do something next. */
+function firstView(d) {
+  const mine = sameId(d.header.devId, myId());
+  if (d.stage === 'submitted') return mine || (openQs(d).length && !myId()) ? 'dev' : 'rev';
+  return { draft: 'dev', changes: 'dev', approved: 'report', withdrawn: 'report' }[d.stage] || 'dev';
+}
+/* A reviewer opening an unclaimed review gets their own ID filled in; never the developer, on their own work. */
+function prepReview(d) {
+  if (d.stage !== 'submitted' || d.review.revId || sameId(d.header.devId, myId())) return;
+  const r = store.get('rev', {});
+  d.review.revId = myId() || r.revId || ''; d.review.revName = myName() || r.revName || '';
 }
 function openDocData(data) {
   doc = migrate(data);
-  const mine = sameId(doc.header.devId, myId());
-  /* A reviewer opening an unclaimed review gets their own ID pre-filled — never the developer, on their own work. */
-  if (doc.stage === 'submitted' && !mine && !doc.review.revId) {
-    const r = store.get('rev', {});
-    doc.review.revId = myId() || r.revId || ''; doc.review.revName = myName() || r.revName || '';
-  }
-  ui.filter = ''; ui.revFilter = 'all'; ui.collapsed = {};
-  const v = { draft: 'dev', submitted: mine ? 'dev' : 'rev', changes: 'dev', approved: 'report', withdrawn: 'report' }[doc.stage] || 'dev';
+  prepReview(doc);
+  Object.assign(ui, { filter: '', revFilter: 'all', collapsed: {}, rec: {}, cmt: {}, nf: null, newer: null, cur: '', openedAt: Date.now() });
   saveLocal(true);
-  go(v);
+  go(firstView(doc));
   toast(`Opened ${doc.header.ticket || 'review'} — ${STAGES[doc.stage].label}`);
 }
-

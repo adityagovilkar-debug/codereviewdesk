@@ -128,7 +128,6 @@ details.more summary:hover{color:var(--ink)}
 .item::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;background:transparent;transition:background .2s}
 .item.on::before{background:var(--pen-6)}
 .item-top{display:grid;grid-template-columns:16px 24px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:12.5px;line-height:1.5;cursor:pointer}
-.rv .item-top{grid-template-columns:24px minmax(0,1fr) auto;cursor:default}
 .item-top .num{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:right;padding-top:2px}
 .item-x{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px 48px}
 .item-x .cmt{flex:1;min-width:220px}
@@ -137,9 +136,6 @@ details.more summary:hover{color:var(--ink)}
 .seg3 button{height:22px;padding:0 10px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);border-radius:2px;transition:background .2s,color .2s}
 .seg3 button:hover:not(:disabled){color:var(--ink)}
 .seg3 button.on{background:var(--pen);color:var(--paper)}
-.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:9px 0 2px 32px}
-.rv-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
-.rv-col .cmt{width:100%}
 .cm{margin:0;font-size:12px;white-space:pre-wrap;color:var(--ink-2);line-height:1.5}
 .prev{font-size:11px;color:var(--ink-3);border-left:2px solid var(--rule-strong);padding-left:8px;line-height:1.5}
 .rv.st-N::before{background:var(--bad)} .rv.st-F::before{background:var(--good)} .rv.st-NA::before{background:var(--ink-3)}
@@ -218,7 +214,6 @@ fieldset:disabled .tags{background:var(--paper-2)}
 .gbtn:hover,.gbtn.on{border-color:var(--pen-4);color:var(--pen-4)}
 .gbtn.has{border-color:var(--pen-4);color:var(--pen-4);background:color-mix(in srgb,var(--pen-4) 10%,transparent)}
 .guide{margin:8px 0 2px 48px;padding:9px 12px;border-left:2px solid var(--pen-4);background:var(--paper-2);font-size:11.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap}
-.rv .guide{margin-left:32px}
 .guide .lbl{display:block;margin-bottom:2px}
 .guide pre{margin:0;font-family:var(--mono);font-size:11px;white-space:pre-wrap;color:var(--ink)}
 .gedit{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 6px}

@@ -15,23 +15,35 @@ function ageText(iso) {
   if (d < 1) return Math.round(d * 24) + ' h';
   return Math.floor(d) + ' d';
 }
+/* Working days (Monday to Friday) between two moments; the day it started does not count. */
+function workDays(from, to) {
+  if (!from) return 0;
+  const a = new Date(from), b = to ? new Date(to) : new Date();
+  const d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1), end = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+  let n = 0;
+  for (; d <= end && n < 999; d.setDate(d.getDate() + 1)) if (d.getDay() % 6) n++;
+  return n;
+}
+/* Calendar days from today to a yyyy-mm-dd date (negative = past). */
+const daysTo = ymd => ymd ? Math.round((new Date(ymd + 'T12:00:00') - new Date(todayLocal() + 'T12:00:00')) / 864e5) : null;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const splitList = s => String(s || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
+const LS = SELFTEST ? 'crdtest.' : 'crd.';
 const store = {
   warned: false,
-  get(k, d) { try { const v = localStorage.getItem('crd.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  get(k, d) { try { const v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) {
-    try { localStorage.setItem('crd.' + k, JSON.stringify(v)); return true; }
+    try { localStorage.setItem(LS + k, JSON.stringify(v)); return true; }
     catch {
       if (!store.warned) { store.warned = true; setTimeout(() => toast('This browser’s storage is full, so the automatic local copy has stopped. Save to the shared folder or to a file now.', true), 0); }
       return false;
     }
   },
-  del(k) { try { localStorage.removeItem('crd.' + k); } catch { /* ignore */ } },
-  keys(prefix) { try { return Object.keys(localStorage).filter(k => k.startsWith('crd.' + prefix)).map(k => k.slice(4)); } catch { return []; } },
+  del(k) { try { localStorage.removeItem(LS + k); } catch { /* ignore */ } },
+  keys(prefix) { try { return Object.keys(localStorage).filter(k => k.startsWith(LS + prefix)).map(k => k.slice(LS.length)); } catch { return []; } },
 };
 
 function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
@@ -64,6 +76,23 @@ function devSealOf(d) {
     ...(d.schema >= 2 ? { t: trsOf(d).map(t => [t.tr, t.system, t.note]) } : {}),
   }));
 }
+/* What version 3 added (answers, findings, approvals) has its own fingerprint, so a colleague who still has
+   version 2 open sees no false warning. The round is kept with it: a version 2 resubmission makes it void, not wrong. */
+const devXOf = d => hash(stable({
+  q: d.qs.filter(q => q.ans?.role === 'dev').map(q => [q.id, q.text, q.ans.v || '', q.ans.c || '']),
+  f: d.findings.filter(f => f.round < d.round).map(f => [f.id, f.dev || '', f.reply || '']),
+}));
+const revXOf = d => hash(stable({
+  q: d.qs.map(q => [q.id, q.rev?.s || '', q.rev?.c || '', q.ans?.role === 'rev' ? [q.ans.v || '', q.ans.c || ''] : 0]),
+  f: d.findings.map(f => [f.id, f.obj || '', f.where || '', f.text, f.sev, f.rev || '']),
+  a: d.approvals, s: d.seen,
+}));
+function sealDev(d) { d.seals.dev = devSealOf(d); d.seals.devX = { r: d.round, h: devXOf(d) }; }
+function sealRev(d) { d.seals.rev = revSealOf(d); d.seals.revX = { r: d.round, h: revXOf(d) }; }
+const sealOk = (x, h, round) => !x || x.r !== round || x.h === h;
+const devIntact = d => devSealOf(d) === d.seals.dev && sealOk(d.seals.devX, devXOf(d), d.round);
+/* while changes are being made the developer works on the same questions and findings, so version 3's part counts once it is approved */
+const revIntact = d => revSealOf(d) === d.seals.rev && (d.stage !== 'approved' || sealOk(d.seals.revX, revXOf(d), d.round));
 function revSealOf(d) {
   const items = {};
   for (const [id, it] of Object.entries(d.items)) if (it.sel) items[id] = it.rev;
