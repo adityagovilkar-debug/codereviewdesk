@@ -1,5 +1,6 @@
 # Review data never belongs in the repo
 *.json
+!src/checklist.json
 reviews/
 archive/
 CR_*.html

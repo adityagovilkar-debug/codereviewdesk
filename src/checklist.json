@@ -1,0 +1,398 @@
+{
+ "name": "Code Review Checklist - RICEFW",
+ "version": "2026.1",
+ "systems": [
+  "H0x",
+  "H1x",
+  "H2x",
+  "H3x",
+  "H4x",
+  "H6x",
+  "HZx",
+  "GXx",
+  "BHx"
+ ],
+ "sections": [
+  {
+   "id": "GEN",
+   "title": "General ABAP",
+   "next": 26,
+   "items": [
+    {
+     "id": "GEN-01",
+     "text": "Unit Testing document is updated on Confluence."
+    },
+    {
+     "id": "GEN-02",
+     "text": "Production version of object is compared and adjusted (if required) before modifying any object."
+    },
+    {
+     "id": "GEN-03",
+     "text": "Object's source system is checked. Object should be modified in source system only."
+    },
+    {
+     "id": "GEN-04",
+     "text": "Existing TRs maintained in the Version Backup section for each object."
+    },
+    {
+     "id": "GEN-05",
+     "text": "MOLGA conditions are used for country specific development."
+    },
+    {
+     "id": "GEN-06",
+     "text": "Naming standards, appropriate message class / development class / transport naming convention / program header / modification history have been checked."
+    },
+    {
+     "id": "GEN-07",
+     "text": "Program documentation is maintained for any object modification. All changes are maintained with a search term so that the change can be tracked with the ticket no."
+    },
+    {
+     "id": "GEN-08",
+     "text": "Appropriate comments, logic and reasoning are mentioned for code which is commented out."
+    },
+    {
+     "id": "GEN-09",
+     "text": "Obsolete statements are not used: RANGE, INCLUDE STRUCTURE, TABLES (except for module pool), BEGIN .. OCCURS."
+    },
+    {
+     "id": "GEN-10",
+     "text": "Global variables are minimized by declaring local variables or by passing variables through parameters and arguments while creating internal subroutines."
+    },
+    {
+     "id": "GEN-11",
+     "text": "Remove dead code, perform Extended Checks / Code Inspector and do Pretty Print."
+    },
+    {
+     "id": "GEN-12",
+     "text": "Runtime analysis (SE30) and SQL Trace (ST05) have been done for complex reports to check the performance of the program and database time taken."
+    },
+    {
+     "id": "GEN-13",
+     "text": "Do not use nested IF..ELSEIF… instead use CASE..ENDCASE wherever applicable. When coding IF or CASE, testing conditions are nested so that the most frequently true conditions are processed first."
+    },
+    {
+     "id": "GEN-14",
+     "text": "Sort fields on the SORT statement are not left as default (i.e. SORT ITAB BY FLD1 instead of SORT ITAB). Sort the internal table before using the “BINARY SEARCH” feature."
+    },
+    {
+     "id": "GEN-15",
+     "text": "Use a field symbol when modifying data in an internal table instead of a work area. Do not declare field symbols with type ANY."
+    },
+    {
+     "id": "GEN-16",
+     "text": "Has the internal table used in “FOR ALL ENTRIES IN” been checked for emptiness?"
+    },
+    {
+     "id": "GEN-17",
+     "text": "Are all SELECTs coded outside LOOP - ENDLOOP?"
+    },
+    {
+     "id": "GEN-18",
+     "text": "DEQUEUE is issued on ENQUEUEd records/tables if you are in the middle of a transaction that does not end the LUW. (Locks are released automatically by LEAVE PROGRAM, LEAVE TO TRANSACTION, or A / X message types.)"
+    },
+    {
+     "id": "GEN-19",
+     "text": "Avoid hard coding."
+    },
+    {
+     "id": "GEN-20",
+     "text": "If new tables/reports are created as part of the development, the authorization group is assigned."
+    },
+    {
+     "id": "GEN-21",
+     "text": "When calling a class method, the object reference is checked (IF lo_obj_ref IS NOT INITIAL…)."
+    },
+    {
+     "id": "GEN-22",
+     "text": "TRY … ENDTRY block is used if the called method raises exceptions."
+    },
+    {
+     "id": "GEN-23",
+     "text": "A CATCH block is defined for each and every exception defined for that method."
+    },
+    {
+     "id": "GEN-24",
+     "text": "Method get_text() is called to capture the error message of the raised exception and it is reported properly."
+    },
+    {
+     "id": "GEN-25",
+     "text": "Methods are not called without handling their exceptions."
+    }
+   ]
+  },
+  {
+   "id": "DAT",
+   "title": "Data Access and HR related Checks",
+   "next": 12,
+   "items": [
+    {
+     "id": "DAT-01",
+     "text": "Use SAP standard function modules wherever applicable, e.g. “HR_READ_INFOTYPE”, “HR_INFOTYPE_OPERATION”."
+    },
+    {
+     "id": "DAT-02",
+     "text": "Use standard HR logical databases like PNP, PCH wherever applicable."
+    },
+    {
+     "id": "DAT-03",
+     "text": "Authorization is checked when reading infotype data."
+    },
+    {
+     "id": "DAT-04",
+     "text": "No SELECT statement within a GET event."
+    },
+    {
+     "id": "DAT-05",
+     "text": "SELECT SINGLE is used only when all primary key fields are in the WHERE clause, otherwise SELECT … UP TO 1 ROWS."
+    },
+    {
+     "id": "DAT-06",
+     "text": "No nested SELECT. Use INNER JOIN and/or FOR ALL ENTRIES wherever applicable, check the driver table has data, retrieve all key fields and remove duplicates."
+    },
+    {
+     "id": "DAT-07",
+     "text": "Use SELECT … INTO TABLE instead of INTO CORRESPONDING FIELDS OF."
+    },
+    {
+     "id": "DAT-08",
+     "text": "When processing internal tables, the work area is cleared before it is filled, e.g. in a loop (LOOP AT …, SELECT … ENDSELECT), in particular with MOVE-CORRESPONDING or INTO CORRESPONDING FIELDS OF."
+    },
+    {
+     "id": "DAT-09",
+     "text": "Use a field symbol when modifying data in an internal table instead of a work area."
+    },
+    {
+     "id": "DAT-10",
+     "text": "Language key is passed when reading text descriptions. When displaying amount fields, the currency field is aligned."
+    },
+    {
+     "id": "DAT-11",
+     "text": "Data is not retrieved using non-primary-key fields — use the primary key or a secondary index, following the order of the key/index fields in the WHERE clause."
+    }
+   ]
+  },
+  {
+   "id": "REP",
+   "title": "Report Standard",
+   "next": 5,
+   "items": [
+    {
+     "id": "REP-01",
+     "text": "Error handling is done properly — instead of an error message, an information message and “LEAVE LIST-PROCESSING” can be used to return to the selection screen."
+    },
+    {
+     "id": "REP-02",
+     "text": "For ALV reports the field catalog is built from dictionary properties rather than hard-coded field names. If hard coding is required for text, a text element/message is used (never a constant) so it can be translated."
+    },
+    {
+     "id": "REP-03",
+     "text": "ALV class approach is used rather than the function module approach."
+    },
+    {
+     "id": "REP-04",
+     "text": "If the report can run in background, error/abend messages are replaced by information/warning/success messages so the job is not shown as cancelled to BASIS. Ground rule: no hard error message in background processing."
+    }
+   ]
+  },
+  {
+   "id": "ONL",
+   "title": "Online Standard",
+   "next": 7,
+   "items": [
+    {
+     "id": "ONL-01",
+     "text": "The field with “OK” format is defined as OK_CODE."
+    },
+    {
+     "id": "ONL-02",
+     "text": "When handling a lock entry failure, an error message (type E) is raised to prevent the user from leaving the screen."
+    },
+    {
+     "id": "ONL-03",
+     "text": "AT USER-COMMAND with a dialog status is used instead of AT PFnn in the program."
+    },
+    {
+     "id": "ONL-04",
+     "text": "Flag variables used to set screen properties / program logic are not changed locally — they are passed by value to subroutines and documented."
+    },
+    {
+     "id": "ONL-05",
+     "text": "No error message in PBO."
+    },
+    {
+     "id": "ONL-06",
+     "text": "Basic buttons like “CANCEL”, “BACK”, “EXIT” always work by default."
+    }
+   ]
+  },
+  {
+   "id": "BAT",
+   "title": "Batch Program / Interface Standard",
+   "next": 11,
+   "items": [
+    {
+     "id": "BAT-01",
+     "text": "Function module AUTHORITY_CHECK_DATASET is called before opening a file to check the user's authorization for OPEN / READ / TRANSFER / DELETE DATASET."
+    },
+    {
+     "id": "BAT-02",
+     "text": "The dataset is OPENed before read/write operations and always explicitly CLOSEd when file processing is finished."
+    },
+    {
+     "id": "BAT-03",
+     "text": "COMMIT WORK is used for database updates, and ROLLBACK wherever applicable."
+    },
+    {
+     "id": "BAT-04",
+     "text": "Tables are locked during database updates and unlocked once the update is done."
+    },
+    {
+     "id": "BAT-05",
+     "text": "“Success” messages (type S, written to the job log in batch) are used generously to provide an audit trail of the program’s execution."
+    },
+    {
+     "id": "BAT-06",
+     "text": "For outbound IDocs, non-character values passed to the IDoc are CONDENSEd in the target field."
+    },
+    {
+     "id": "BAT-07",
+     "text": "SY-SUBRC is not checked after CALL TRANSACTION — the BDC message return table is checked instead."
+    },
+    {
+     "id": "BAT-08",
+     "text": "When using BAPIs to create/change database entries, the RETURN table is checked instead of SY-SUBRC, and BAPI_TRANSACTION_COMMIT is used to commit."
+    },
+    {
+     "id": "BAT-09",
+     "text": "The CALL TRANSACTION mode is declared as a variable, not a constant, so it can be changed while debugging."
+    },
+    {
+     "id": "BAT-10",
+     "text": "For BDC, “WRITE TO” is used to apply the logon user’s defaults for date/currency/decimal fields, and conversion exit ALPHA output is used where internal/external formats differ."
+    }
+   ]
+  },
+  {
+   "id": "FRM",
+   "title": "SAPscript / Smart Forms",
+   "next": 11,
+   "items": [
+    {
+     "id": "FRM-01",
+     "text": "Nice to have: program header flower box in a window of the SAPscript, and in the initialization section for Smart Forms. If an external subroutine pool is used, its header flower box must be filled."
+    },
+    {
+     "id": "FRM-02",
+     "text": "Smart Forms: text modules are used instead of hard coding."
+    },
+    {
+     "id": "FRM-03",
+     "text": "Standard texts are used where the text changes from time to time (greetings, footer etc.)."
+    },
+    {
+     "id": "FRM-04",
+     "text": "No spacing is used for alignment — paragraph formats and tabs are used."
+    },
+    {
+     "id": "FRM-05",
+     "text": "Currency fields are formatted when displaying amounts in the layout."
+    },
+    {
+     "id": "FRM-06",
+     "text": "Language is not SY-LANGU in most cases — rather NAST-LANGU / the recipient’s language."
+    },
+    {
+     "id": "FRM-07",
+     "text": "A printout of the layout was taken in the paper size specified in the form header to check accuracy."
+    },
+    {
+     "id": "FRM-08",
+     "text": "Relevant standard texts for SAPscript are transferred to a correction request (standard program RSTXTRAN)."
+    },
+    {
+     "id": "FRM-09",
+     "text": "PROTECT … ENDPROTECT is used to avoid unwanted breaking of text across pages."
+    },
+    {
+     "id": "FRM-10",
+     "text": "Form has been tested with the appropriate printer and device type."
+    }
+   ]
+  }
+ ],
+ "objectTypes": [
+  {
+   "id": "REPORT",
+   "label": "Report / ALV program",
+   "secs": [
+    "GEN",
+    "DAT",
+    "REP"
+   ]
+  },
+  {
+   "id": "CLASS",
+   "label": "Class / OData (DPC_EXT, MPC_EXT)",
+   "secs": [
+    "GEN",
+    "DAT"
+   ]
+  },
+  {
+   "id": "FM",
+   "label": "Function module / BAPI",
+   "secs": [
+    "GEN",
+    "DAT"
+   ]
+  },
+  {
+   "id": "ENH",
+   "label": "Enhancement / BAdI / user exit",
+   "secs": [
+    "GEN",
+    "DAT"
+   ]
+  },
+  {
+   "id": "DIALOG",
+   "label": "Module pool / dialog screen",
+   "secs": [
+    "GEN",
+    "DAT",
+    "ONL"
+   ]
+  },
+  {
+   "id": "BATCH",
+   "label": "Batch job / interface / IDoc / BDC",
+   "secs": [
+    "GEN",
+    "DAT",
+    "BAT"
+   ]
+  },
+  {
+   "id": "FORM",
+   "label": "SAPscript / Smart Form / Adobe form",
+   "secs": [
+    "GEN",
+    "FRM"
+   ]
+  },
+  {
+   "id": "DDIC",
+   "label": "Table / view / data dictionary",
+   "secs": [
+    "GEN"
+   ]
+  },
+  {
+   "id": "OTHER",
+   "label": "Other",
+   "secs": [
+    "GEN"
+   ]
+  }
+ ]
+}

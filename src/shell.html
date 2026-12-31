@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Review Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect width='18' height='18' rx='3' fill='%2312141A'/%3E%3Cg fill='%23FFFFFF'%3E%3Ccircle cx='4.5' cy='4.5' r='1.6'/%3E%3Ccircle cx='9' cy='9' r='1.6'/%3E%3Ccircle cx='13.5' cy='13.5' r='1.6'/%3E%3Ccircle cx='13.5' cy='4.5' r='1.6'/%3E%3Ccircle cx='4.5' cy='13.5' r='1.6'/%3E%3C/g%3E%3Cg fill='%235A5E68'%3E%3Ccircle cx='9' cy='4.5' r='1'/%3E%3Ccircle cx='4.5' cy='9' r='1'/%3E%3Ccircle cx='13.5' cy='9' r='1'/%3E%3Ccircle cx='9' cy='13.5' r='1'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/*@@CSS@@*/
+</style>
+<style id="rpcss"></style>
+<script>try{var t=JSON.parse(localStorage.getItem('crd.theme')||'"system"');if(t==='dark'||t==='backlit'||(t!=='paper'&&t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <header class="tb">
+    <button class="wm" data-a="nav" data-v="home" title="Reviews"><span class="mark" id="mark"></span>CODE REVIEW DESK <em>checklist · review · archive</em></button>
+    <div class="crumb" id="crumb"></div>
+    <button class="cmdk" data-a="palette" title="Search reviews and actions"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search tickets, objects, transports, people…</span><kbd>Ctrl K</kbd></button>
+    <div class="tb-r">
+      <button class="pill" id="folderPill" data-a="folderPill" title="Shared folder"><i></i><span>Not connected</span></button>
+      <button class="pill" id="whoPill" data-a="who" title="Who you are"><i></i><span>Set your ID</span></button>
+      <button class="iconbtn" data-a="theme" id="themeBtn" title="Theme: system / paper / backlit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+    </div>
+  </header>
+  <nav class="rail" id="rail">
+    <div class="ind" id="ind"></div>
+    <button class="rb" data-a="nav" data-v="home" style="--pen:var(--pen-2)"><svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11L20 13.5V19H4z"/><path d="M4 13.5h4.5l1.2 2.2h4.6l1.2-2.2H20"/></svg><span class="pd"></span><span class="cnt" id="railCnt"></span><span class="tip">Reviews · 1</span></button>
+    <button class="rb" data-a="newReview" style="--pen:var(--pen-6)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="pd"></span><span class="tip">New review · N</span></button>
+    <div class="sep"></div>
+    <button class="rb" data-a="nav" data-v="dev" style="--pen:var(--pen-6)"><svg viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg><span class="pd"></span><span class="tip" data-tip="Developer · 2">Developer · 2</span></button>
+    <button class="rb" data-a="nav" data-v="rev" style="--pen:var(--pen-5)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="m8 10.6 1.8 1.8 3.4-3.6"/></svg><span class="pd"></span><span class="tip" data-tip="Reviewer · 3">Reviewer · 3</span></button>
+    <button class="rb" data-a="nav" data-v="report" style="--pen:var(--pen-3)"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7H18M9 11h6M9 14h6M9 17h3.5"/></svg><span class="pd"></span><span class="tip" data-tip="Document · 4">Document · 4</span></button>
+    <div class="sep"></div>
+    <button class="rb" data-a="nav" data-v="insights" style="--pen:var(--pen-1)"><svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M6.5 16v-3M10.5 16V8M14.5 16v-5M18.5 16V5"/></svg><span class="pd"></span><span class="tip">Insights · 6</span></button>
+    <button class="rb" data-a="nav" data-v="team" style="--pen:var(--ink-2)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.2c2.3.2 4 1.7 4.7 4.8"/></svg><span class="pd"></span><span class="tip">Team · 7</span></button>
+    <div class="grow"></div>
+    <button class="rb" data-a="openFile" style="--pen:var(--ink-2)"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z"/><path d="M12 11v5M9.8 13.2 12 11l2.2 2.2"/></svg><span class="pd"></span><span class="tip">Open a file · O</span></button>
+    <div class="sep"></div>
+    <button class="rb" data-a="nav" data-v="checklist" style="--pen:var(--pen-4)"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.8 6.5 1.2 1.2 2-2.2M3.8 12l1.2 1.2 2-2.2M3.8 17.5l1.2 1.2 2-2.2"/></svg><span class="pd"></span><span class="tip">Checklist setup · 5</span></button>
+  </nav>
+  <main id="main"><div class="paper"></div><div id="view"></div></main>
+  <footer class="sb" id="sb">
+    <span><span class="led" id="led"></span><span id="sbState">Not connected</span></span>
+    <span id="sbCount"></span>
+    <span id="sbDoc"></span>
+    <span class="r"><button data-a="sharedRefresh" id="sbSync" title="Check the shared folder for changes now" hidden>⟳ sync now</button></span>
+    <span id="sbVer"></span>
+  </footer>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="pal unit" id="pal"><input id="palIn" placeholder="Ticket, title, object, transport, person or action…" autocomplete="off" spellcheck="false"><div class="res" id="palRes"></div><div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span><span class="sp"></span><span id="palCount"></span></div></div>
+<dialog id="dlg" class="unit"></dialog>
+<div class="toast" id="toast"><span class="p"></span><span id="toastTx"></span></div>
+<div class="ctip" id="ctip"></div>
+<div class="dropov" id="dropov"><div class="box"><b>Drop to open</b><span>a review .json, an archive .html or a checklist .json</span></div></div>
+<input type="file" id="fileIn" accept=".json,.html,.htm,application/json,text/html" hidden>
+<script type="application/json" id="crd-template">
+@@CHECKLIST@@
+</script>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

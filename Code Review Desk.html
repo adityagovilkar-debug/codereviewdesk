@@ -950,7 +950,7 @@ dialog#dlg::backdrop{background:color-mix(in srgb,var(--paper) 70%,transparent);
 const BUILTIN_TPL = JSON.parse(document.getElementById('crd-template').textContent);
 /* Pristine copy of this page, captured before anything renders, for "Download tool with this checklist". */
 const BASE_HTML = '<!doctype html>\n' + document.documentElement.outerHTML.replace(/^<html([^>]*?) data-theme="[^"]*"/, '<html$1');
-const VER = '2.1.0';
+const VER = '2.1.1';
 const STATUS = {
   F:  { label: 'Followed',       short: 'Followed',     code: '1-Followed',       pen: 'good', mark: '✔', wiki: '(/)' },
   N:  { label: 'Not followed',   short: 'Not followed', code: '0-Not followed',   pen: 'bad', mark: '✖', wiki: '(x)' },
@@ -2647,6 +2647,7 @@ function tplStateHtml() {
   const counts = `<span class="dim small mono">${t.sections.length} sections · ${nChecks} checks · ${t.objectTypes.length} object types</span>`;
   const line = html => `<div class="small ink2" style="line-height:1.6">${html}</div>`;
   const badge = (txt, p) => `<span class="kb solid" style="--pen:var(--${p})"><i></i>${txt}</span>`;
+  const ownersLine = sharedOn() && team.owners.length ? line(isOwner(myId()) ? `You are a checklist owner (owners: ${esc(ownerNames())}).` : `Only checklist owners can publish: <b>${esc(ownerNames())}</b>. Export your changes and send them to an owner.`) : '';
   if (BASE.source === 'shared') {
     const m = shared.tplMeta || {};
     const stale = store.get('template.stale') ? `<div class="banner" style="--pen:var(--pen-2)"><span class="ic"></span><span><b>You had earlier local edits.</b> They were made against a different checklist, so the shared one is shown.</span><span class="hstack"><button class="btn sm" data-a="tplRestoreStale">Restore my edits</button><button class="btn sm ghost" data-a="tplDropStale">Discard them</button></span></div>` : '';
@@ -2654,7 +2655,6 @@ function tplStateHtml() {
     if (!tplIsCustom()) return ownersLine + `<div class="hstack">${badge('Shared checklist', 'good')}${counts}</div>${line(`From <b class="mono">${esc(shared.name)}/checklist.json</b>${m.publishedBy ? `, published by <b>${esc(m.publishedBy)}</b>` : ''}${m.publishedAt ? ` on ${fmtWhen(m.publishedAt)}` : ''}. Everyone connected to this folder uses it.`)}${stale}`;
     return `<div class="hstack">${badge('Unpublished changes', 'watch')}${counts}</div>${line('Only you can see these edits until you <b>Publish to shared folder</b>.')}${ownersLine}${newer}${stale}`;
   }
-  const ownersLine = sharedOn() && team.owners.length ? line(isOwner(myId()) ? `You are a checklist owner (owners: ${esc(ownerNames())}).` : `Only checklist owners can publish: <b>${esc(ownerNames())}</b>. Export your changes and send them to an owner.`) : '';
   const noShared = sharedOn() && shared.tplExists === false ? line(`The shared folder <b class="mono">${esc(shared.name)}</b> has no checklist yet. <b>Publish to shared folder</b> so everyone uses this one.`) : '';
   if (!tplIsCustom()) return `<div class="hstack">${badge('Built-in checklist', 'ink-3')}${counts}</div>${noShared}${ownersLine}`;
   return `<div class="hstack">${badge('Customised in this browser', 'watch')}${counts}</div>
