@@ -21,7 +21,7 @@ function paintChrome() {
   fp.title = { connected: 'Shared folder — click for your reviews', 'needs-permission': 'Click to give the browser access to the folder again', missing: 'The folder can’t be reached', unsupported: 'This browser can’t use folders. Use Edge or Chrome.' }[st] || 'Connect a shared Teams folder';
   const wp = $('#whoPill'), me = myId();
   wp.className = 'pill ' + (me ? 'ok' : 'warn');
-  $('span', wp).innerHTML = me ? `${esc(myName() ? myName() + ' · ' : '')}${esc(me)}${wait ? ` <span class="n">${wait}</span>` : ''}` : 'Set your SAP ID';
+  wp.innerHTML = `<i></i><span>${me ? esc(`${myName() ? myName() + ' · ' : ''}${me}`) : 'Set your SAP ID'}</span>${me && wait ? `<b class="n">${wait}</b>` : ''}`; /* the count stays whole when the name has to be shortened */
   /* status bar */
   const led = $('#led');
   led.className = 'led' + (shared.scanning ? ' busy' : '');

@@ -67,7 +67,7 @@ kbd{font-family:var(--mono);font-size:9.5px;border:1px solid var(--rule-strong);
 .pill span{overflow:hidden;text-overflow:ellipsis}
 .pill:hover{border-color:var(--rule-strong);color:var(--ink)}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);flex:none}
-.pill .n{background:var(--ink);color:var(--paper);border-radius:8px;padding:0 5px;font-size:9.5px;line-height:1.5}
+.pill .n{flex:none;font-weight:600;background:var(--ink);color:var(--paper);border-radius:8px;padding:0 5px;font-size:9.5px;line-height:1.5}
 .pill.ok i{background:var(--good)} .pill.warn i{background:var(--watch)} .pill.bad i{background:var(--bad)}
 .pill.warn{border-color:var(--watch);color:var(--watch)}
 .iconbtn{width:26px;height:26px;display:grid;place-items:center;border-radius:var(--r);color:var(--ink-2)}
@@ -614,7 +614,8 @@ dialog#dlg::backdrop{background:color-mix(in srgb,var(--paper) 70%,transparent);
 @media (max-width:1250px){
   .g3,.wtiles{grid-template-columns:1fr 1fr} .flow4{grid-template-columns:1fr 1fr} .pipe{width:300px}
 }
-@media (max-width:1180px){ .wm em{display:none} .cmdk{min-width:0;flex:0 1 250px} .cmdk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+@media (max-width:1380px){ .wm em{display:none} }
+@media (max-width:1180px){ .cmdk{min-width:0;flex:0 1 250px} .cmdk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 @media (max-width:1060px){ .lay{grid-template-columns:1fr} .side{position:static} }
 @media (max-width:860px){
   .g2,.g3,.wtiles,.flow4,.pick{grid-template-columns:1fr} .pipe{display:none} .cmdk{flex:none} .cmdk span{display:none}
@@ -2625,13 +2626,14 @@ function wordsIn(d, words) {
   for (const w of words || []) { const p = places.find(([, t]) => hasWord(t, w)); if (p) hits.push({ w, at: p[0] }); }
   return hits;
 }
+const andList = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] || '';
 function qDoubts(q, d) {
   if (q.type === 'text' || !q.ans.v || !q.on?.length || q.on.includes(q.ans.v)) return [];
   const out = [], hits = wordsIn(d, q.hints).slice(0, 3);
-  if (hits.length) out.push(hits.length === 1 || hits.every(h => h.at === hits[0].at) ? `${hits[0].at} mentions ${hits.map(h => `“${h.w}”`).join(', ')}` : hits.map(h => `${h.at} mentions “${h.w}”`).join(', '));
+  if (hits.length) out.push(hits.every(h => h.at === hits[0].at) ? `${hits[0].at} mentions ${andList(hits.map(h => `“${h.w}”`))}` : andList(hits.map(h => `${h.at} mentions “${h.w}”`)));
   const names = new Map((d.checklist.length ? d.checklist : sectionsFor(d).flatMap(s => s.items.map(i => ({ ...i, secTitle: s.title })))).map(c => [c.id, c]));
   const tick = (q.checks || []).filter(id => d.items[id]?.sel && d.items[id].dev.s === 'F' && names.has(id));
-  if (tick.length) out.push(`“${names.get(tick[0]).text.slice(0, 70).replace(/\.$/, '')}${names.get(tick[0]).text.length > 71 ? '…' : ''}” is marked as followed`);
+  if (tick.length) out.push(`the check “${names.get(tick[0]).text.slice(0, 70).replace(/\.$/, '')}${names.get(tick[0]).text.length > 71 ? '…' : ''}” is marked as followed`);
   return out;
 }
 const qAskText = (q, d) => { const w = qDoubts(q, d); return w.length ? `You answered “${q.ans.v}”, but ${w.join(', and ')}. Can you check again?` : ''; };
@@ -3819,7 +3821,7 @@ function paintChrome() {
   fp.title = { connected: 'Shared folder — click for your reviews', 'needs-permission': 'Click to give the browser access to the folder again', missing: 'The folder can’t be reached', unsupported: 'This browser can’t use folders. Use Edge or Chrome.' }[st] || 'Connect a shared Teams folder';
   const wp = $('#whoPill'), me = myId();
   wp.className = 'pill ' + (me ? 'ok' : 'warn');
-  $('span', wp).innerHTML = me ? `${esc(myName() ? myName() + ' · ' : '')}${esc(me)}${wait ? ` <span class="n">${wait}</span>` : ''}` : 'Set your SAP ID';
+  wp.innerHTML = `<i></i><span>${me ? esc(`${myName() ? myName() + ' · ' : ''}${me}`) : 'Set your SAP ID'}</span>${me && wait ? `<b class="n">${wait}</b>` : ''}`; /* the count stays whole when the name has to be shortened */
   /* status bar */
   const led = $('#led');
   led.className = 'led' + (shared.scanning ? ' busy' : '');

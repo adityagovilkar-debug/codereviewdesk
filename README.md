@@ -6,6 +6,8 @@ It never connects to SAP and it never reads code. It holds what people type into
 
 [RESEARCH.md](RESEARCH.md) says why it works the way it does, and which SAP tools belong next to it.
 
+![The reviewer's page: the developer answered No, but the title mentions India, so the tool suggests asking back](docs/reviewer.png)
+
 ## How a review goes
 
 1. **Developer:** enters the change, the objects, the transports and the systems, answers the team's standing questions, ticks the checks that apply and reviews their own work first.

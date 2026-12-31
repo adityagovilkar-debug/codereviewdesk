@@ -19,7 +19,7 @@
 .pill span{overflow:hidden;text-overflow:ellipsis}
 .pill:hover{border-color:var(--rule-strong);color:var(--ink)}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);flex:none}
-.pill .n{background:var(--ink);color:var(--paper);border-radius:8px;padding:0 5px;font-size:9.5px;line-height:1.5}
+.pill .n{flex:none;font-weight:600;background:var(--ink);color:var(--paper);border-radius:8px;padding:0 5px;font-size:9.5px;line-height:1.5}
 .pill.ok i{background:var(--good)} .pill.warn i{background:var(--watch)} .pill.bad i{background:var(--bad)}
 .pill.warn{border-color:var(--watch);color:var(--watch)}
 .iconbtn{width:26px;height:26px;display:grid;place-items:center;border-radius:var(--r);color:var(--ink-2)}

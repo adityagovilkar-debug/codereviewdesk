@@ -110,13 +110,14 @@ function wordsIn(d, words) {
   for (const w of words || []) { const p = places.find(([, t]) => hasWord(t, w)); if (p) hits.push({ w, at: p[0] }); }
   return hits;
 }
+const andList = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] || '';
 function qDoubts(q, d) {
   if (q.type === 'text' || !q.ans.v || !q.on?.length || q.on.includes(q.ans.v)) return [];
   const out = [], hits = wordsIn(d, q.hints).slice(0, 3);
-  if (hits.length) out.push(hits.length === 1 || hits.every(h => h.at === hits[0].at) ? `${hits[0].at} mentions ${hits.map(h => `“${h.w}”`).join(', ')}` : hits.map(h => `${h.at} mentions “${h.w}”`).join(', '));
+  if (hits.length) out.push(hits.every(h => h.at === hits[0].at) ? `${hits[0].at} mentions ${andList(hits.map(h => `“${h.w}”`))}` : andList(hits.map(h => `${h.at} mentions “${h.w}”`)));
   const names = new Map((d.checklist.length ? d.checklist : sectionsFor(d).flatMap(s => s.items.map(i => ({ ...i, secTitle: s.title })))).map(c => [c.id, c]));
   const tick = (q.checks || []).filter(id => d.items[id]?.sel && d.items[id].dev.s === 'F' && names.has(id));
-  if (tick.length) out.push(`“${names.get(tick[0]).text.slice(0, 70).replace(/\.$/, '')}${names.get(tick[0]).text.length > 71 ? '…' : ''}” is marked as followed`);
+  if (tick.length) out.push(`the check “${names.get(tick[0]).text.slice(0, 70).replace(/\.$/, '')}${names.get(tick[0]).text.length > 71 ? '…' : ''}” is marked as followed`);
   return out;
 }
 const qAskText = (q, d) => { const w = qDoubts(q, d); return w.length ? `You answered “${q.ans.v}”, but ${w.join(', and ')}. Can you check again?` : ''; };

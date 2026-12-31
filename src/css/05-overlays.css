@@ -43,7 +43,8 @@ dialog#dlg::backdrop{background:color-mix(in srgb,var(--paper) 70%,transparent);
 @media (max-width:1250px){
   .g3,.wtiles{grid-template-columns:1fr 1fr} .flow4{grid-template-columns:1fr 1fr} .pipe{width:300px}
 }
-@media (max-width:1180px){ .wm em{display:none} .cmdk{min-width:0;flex:0 1 250px} .cmdk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+@media (max-width:1380px){ .wm em{display:none} }
+@media (max-width:1180px){ .cmdk{min-width:0;flex:0 1 250px} .cmdk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 @media (max-width:1060px){ .lay{grid-template-columns:1fr} .side{position:static} }
 @media (max-width:860px){
   .g2,.g3,.wtiles,.flow4,.pick{grid-template-columns:1fr} .pipe{display:none} .cmdk{flex:none} .cmdk span{display:none}
